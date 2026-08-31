@@ -1,0 +1,76 @@
+---
+import "@fontsource-variable/outfit";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Speaker notes, slides & transcripts from UX+AI 2026." } =
+  Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header
+      class="sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur-sm"
+      style="padding-top: env(safe-area-inset-top);"
+    >
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <a href="/" class="font-semibold tracking-tight">
+          UX<span class="text-accent">+</span>AI <span class="text-muted">2026</span>
+        </a>
+        <a href="/" class="text-sm text-muted transition-colors hover:text-fg">
+          All speakers
+        </a>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+      <slot />
+    </main>
+
+    <footer
+      class="mt-16 border-t border-border"
+      style="padding-bottom: env(safe-area-inset-bottom);"
+    >
+      <div class="mx-auto max-w-5xl px-4 py-8 text-sm text-muted">
+        <p class="text-pretty">
+          Community notes from the UX+AI 2026 conference — shared for designers who
+          couldn't attend. Not affiliated with the event organizers.
+        </p>
+      </div>
+    </footer>
+
+    <style>
+      .skip-link {
+        position: absolute;
+        left: 0.5rem;
+        top: -3rem;
+        z-index: 50;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        transition: top 150ms ease-out;
+      }
+      .skip-link:focus {
+        top: 0.5rem;
+      }
+    </style>
+  </body>
+</html>
