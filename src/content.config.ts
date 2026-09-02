@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 
 /**
  * One markdown file per speaker in src/content/speakers/.
- * Filenames like `1-jane-doe.md` — the leading number is a fallback sort key,
+ * Filenames like `1-jane-doe.md`: the leading number is a fallback sort key,
  * but `order` in frontmatter is authoritative.
  * Images live in src/content/speakers/_assets/<slug>/ and are referenced by
  * relative path so Astro optimizes them.

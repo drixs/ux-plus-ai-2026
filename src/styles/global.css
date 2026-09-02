@@ -1,22 +1,97 @@
 @import "tailwindcss";
 
-/* ── Design tokens ─────────────────────────────────────────────────────────
-   Dark surface + a single warm orange/red accent (one accent per view).
-   oklch for perceptually-uniform, maintainable palette. Names map to Tailwind
-   utilities automatically: --color-accent → bg-accent / text-accent / etc. */
-@theme {
-  --color-bg: oklch(0.17 0.012 55);
-  --color-surface: oklch(0.22 0.016 55);
-  --color-surface-2: oklch(0.27 0.02 55);
-  --color-border: oklch(0.34 0.02 55);
-  --color-fg: oklch(0.97 0.005 90);
-  --color-muted: oklch(0.75 0.02 80);
-  --color-accent: oklch(0.7 0.19 42);
-  --color-accent-strong: oklch(0.64 0.2 40);
-  --color-accent-fg: oklch(0.17 0.03 40);
+/* ── Switzer typeface ──────────────────────────────────────────────────────
+   Static OTF weights served from /public/fonts. Only weights actually used
+   are downloaded by the browser. Falls back to the device system sans. */
+@font-face {
+  font-family: "Switzer";
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Thin.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Extralight.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Light.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url("/fonts/Switzer-Italic.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Medium.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Semibold.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Bold.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Extrabold.otf") format("opentype");
+}
+@font-face {
+  font-family: "Switzer";
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/Switzer-Black.otf") format("opentype");
+}
 
-  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+/* ── Design tokens ─────────────────────────────────────────────────────────
+   Light, fully neutral grayscale theme (single theme, no toggle). Accent is a
+   near-black used sparingly for emphasis (one accent per view). oklch
+   (chroma 0) for a perceptually-uniform, maintainable palette. Names map to
+   Tailwind utilities automatically: --color-accent → bg-accent / text-accent. */
+@theme {
+  --color-bg: oklch(0.96 0 0);
+  --color-surface: oklch(1 0 0);
+  --color-surface-2: oklch(0.93 0 0);
+  --color-border: oklch(0.86 0 0);
+  --color-fg: oklch(0.21 0 0);
+  --color-muted: oklch(0.5 0 0);
+  --color-accent: oklch(0.28 0 0);
+  --color-accent-strong: oklch(0.18 0 0);
+  --color-accent-fg: oklch(0.98 0 0);
+
+  --font-sans: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
 }
 
 @layer base {
@@ -29,7 +104,7 @@
 
   body {
     min-height: 100dvh;
-    font-size: 1rem; /* 16px base — prevents mobile zoom-on-focus */
+    font-size: 1rem; /* 16px base, prevents mobile zoom-on-focus */
     line-height: 1.6;
   }
 
