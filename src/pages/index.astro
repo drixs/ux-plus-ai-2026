@@ -16,7 +16,7 @@ const speakers = (await getCollection("speakers")).sort(
     <h1 class="mt-3 text-4xl font-bold leading-tight sm:text-5xl">
       What every speaker actually said.
     </h1>
-    <p class="mt-4 max-w-2xl text-pretty text-lg text-muted">
+    <p class="mt-4 max-w-2xl text-pretty text-base text-muted">
       Notes, slide photos, and full transcripts from each talk, compiled for
       fellow designers who couldn't make it to the room.
     </p>
@@ -37,7 +37,7 @@ const speakers = (await getCollection("speakers")).sort(
     ) : (
       <section class="mt-6 rounded-xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
         <p class="text-lg font-medium">No speakers added yet</p>
-        <p class="mx-auto mt-2 max-w-md text-pretty text-muted">
+        <p class="mx-auto mt-2 max-w-md text-pretty text-base text-muted">
           Add a markdown file in <code>src/content/speakers/</code> to publish the
           first talk. See the README for the format.
         </p>

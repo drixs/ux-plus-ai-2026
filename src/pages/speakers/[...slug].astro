@@ -24,15 +24,16 @@ const { speaker, prev, next } = Astro.props;
 const { name, role, company, talkTitle, summary, photo, socials, slides, transcript } =
   speaker.data;
 
+const summaryParagraphs = summary.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 const { Content } = await render(speaker);
 ---
 
-<BaseLayout title={`${name} · UX+AI 2026`} description={summary}>
+<BaseLayout title={`${name} · UX+AI 2026`} description={summaryParagraphs[0]}>
   <a href="/" class="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-fg">
     &larr; All speakers
   </a>
 
-  <article class="mt-6">
+  <article class="mt-6 leading-[1.75]">
     <!-- Header -->
     <header class="flex flex-col gap-6 sm:flex-row sm:items-center">
       <Image
@@ -70,38 +71,53 @@ const { Content } = await render(speaker);
 
     <!-- Talk title + summary -->
     <section class="mt-10">
-      <p class="text-sm font-medium uppercase tracking-wide text-accent">The talk</p>
-      <h2 class="mt-2 text-2xl font-semibold">{talkTitle}</h2>
-      <p class="mt-3 max-w-2xl text-pretty text-lg text-muted">{summary}</p>
+      <p class="text-sm font-medium uppercase tracking-wide text-accent">Quick Summary</p>
+      <h2 class="mt-2 text-2xl font-semibold uppercase tracking-wider">{talkTitle}</h2>
+      {
+        summaryParagraphs.map((para) => (
+          <p class="mt-3 max-w-2xl text-pretty text-base leading-[1.8] text-muted">{para}</p>
+        ))
+      }
     </section>
 
     <!-- Notes (markdown body) -->
     <section class="mt-10">
-      <h2 class="text-xl font-semibold">Notes</h2>
-      <div class="prose mt-4 text-fg/90">
+      <h2 class="text-sm font-medium uppercase tracking-wider text-accent">In-depth Notes</h2>
+      <div class="prose mt-4 w-full text-fg/90">
         <Content />
       </div>
     </section>
 
-    <!-- Slides -->
-    {
-      slides && slides.length > 0 && (
-        <section class="mt-12">
-          <h2 class="text-xl font-semibold">Slides</h2>
-          <p class="mt-1 text-sm text-muted">Tap any slide to enlarge.</p>
-          <div class="mt-4">
-            <SlideGallery slides={slides} speakerName={name} />
-          </div>
-        </section>
-      )
-    }
-
-    <!-- Transcript -->
+    <!-- Transcript (collapsed by default) -->
     <section class="mt-12">
-      <h2 class="text-xl font-semibold">Transcript</h2>
+      <h2 class="text-xl font-semibold uppercase tracking-wider">Transcript</h2>
       <div class="mt-4">
         <Transcript transcript={transcript} />
       </div>
+    </section>
+
+    <!-- Snaps: photo captures of notable slides -->
+    <section class="mt-12">
+      <h2 class="text-xl font-semibold uppercase tracking-wider">Snaps</h2>
+      {
+        slides && slides.length > 0 ? (
+          <>
+            <p class="mt-1 text-base text-muted">
+              Not every slide, just the ones worth grabbing. Tap any to enlarge.
+            </p>
+            <div class="mt-4">
+              <SlideGallery slides={slides} speakerName={name} />
+            </div>
+          </>
+        ) : (
+          <div class="mt-4 rounded-xl border border-dashed border-border bg-surface/60 px-4 py-6 text-center">
+            <p class="font-medium">Slide photos coming soon</p>
+            <p class="mt-1 text-pretty text-base text-muted">
+              Photos of notable slides from this talk will be posted here.
+            </p>
+          </div>
+        )
+      }
     </section>
   </article>
 

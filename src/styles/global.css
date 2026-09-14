@@ -89,9 +89,30 @@
   --color-accent: oklch(0.28 0 0);
   --color-accent-strong: oklch(0.18 0 0);
   --color-accent-fg: oklch(0.98 0 0);
+  --color-title: oklch(0.45 0.19 255);
 
   --font-sans: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+
+  /* Type scale from a 14px body (html stays 16px so rem spacing does not shrink). */
+  --text-xs: 0.6875rem; /* 11px */
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.75rem; /* 12px */
+  --text-sm--line-height: 1.45;
+  --text-base: 0.875rem; /* 14px */
+  --text-base--line-height: 1.75;
+  --text-lg: 1rem; /* 16px */
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.125rem; /* 18px */
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.3125rem; /* 21px */
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 1.625rem; /* 26px */
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2rem; /* 32px */
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 2.625rem; /* 42px */
+  --text-5xl--line-height: 1.1;
 }
 
 @layer base {
@@ -104,8 +125,8 @@
 
   body {
     min-height: 100dvh;
-    font-size: 1rem; /* 16px base, prevents mobile zoom-on-focus */
-    line-height: 1.6;
+    font-size: var(--text-base); /* 14px body copy */
+    line-height: var(--text-base--line-height);
   }
 
   /* Visible, high-contrast focus rings (≥3:1) for keyboard users. */
@@ -142,19 +163,30 @@
 
 /* Rendered markdown (speaker notes / transcript). */
 .prose {
-  max-width: 68ch;
+  width: 100%;
+  max-width: none;
+  font-size: var(--text-base);
+  line-height: 1.8;
 }
 .prose > * + * {
-  margin-top: 1em;
+  margin-top: 1.15em;
+}
+.prose > * {
+  max-width: 80ch;
+}
+.prose h2,
+.prose h3 {
+  color: var(--color-title);
+  font-weight: 600;
 }
 .prose h2 {
-  font-size: 1.375rem;
-  font-weight: 600;
+  font-size: var(--text-xl);
   margin-top: 1.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 .prose h3 {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: var(--text-lg);
   margin-top: 1.5em;
 }
 .prose ul,

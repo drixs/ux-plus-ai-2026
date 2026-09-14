@@ -7,9 +7,11 @@ import { glob } from "astro/loaders";
  * but `order` in frontmatter is authoritative.
  * Images live in src/content/speakers/_assets/<slug>/ and are referenced by
  * relative path so Astro optimizes them.
+ * Underscore-prefixed files are kept but excluded from the site, e.g. sponsor
+ * slots that are not talks.
  */
 const speakers = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/speakers" }),
+  loader: glob({ pattern: ["*.md", "!_*.md"], base: "./src/content/speakers" }),
   schema: ({ image }) =>
     z.object({
       name: z.string(),

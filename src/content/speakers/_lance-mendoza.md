@@ -2,7 +2,9 @@
 name: Lance Mendoza
 role: National Sales Manager
 company: AMD
-order: 9
+order: 5
+# Sponsor slot, not a talk. Underscore prefix keeps this file out of the
+# speakers collection; rename it back to 5-lance-mendoza.md to publish.
 talkTitle: To be announced
 summary: >-
   Talk details coming soon. Notes, slide photos, and the full transcript will be

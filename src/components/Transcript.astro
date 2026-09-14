@@ -4,35 +4,138 @@ interface Props {
 }
 
 const { transcript } = Astro.props;
+
+function escapeHtml(text: string) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** Light markdown: **bold** and *italic* from the source transcript files. */
+function toHtml(text: string) {
+  return escapeHtml(text)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+
+const blocks = transcript
+  ? transcript.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean)
+  : [];
+
+const chevron = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>`;
 ---
 
 {
   transcript ? (
-    <details class="group rounded-xl border border-border bg-surface">
-      <summary
-        class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-medium [&::-webkit-details-marker]:hidden"
+    <div
+      class="transcript rounded-xl border border-border bg-surface"
+      data-transcript
+      data-block-step="10"
+    >
+      <button
+        type="button"
+        class="flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left font-medium"
+        data-open
+        aria-expanded="false"
+        aria-controls="transcript-panel"
       >
         <span>Full transcript</span>
-        <span
-          class="text-muted transition-transform duration-200 ease-out group-open:rotate-180"
-          aria-hidden="true"
-        >
-          &#9662;
-        </span>
-      </summary>
-      <div class="prose border-t border-border px-4 py-4 text-fg/90">
-        {transcript.split(/\n{2,}/).map((para) => (
-          <p>{para}</p>
-        ))}
+        <span class="transcript-chevron text-muted" set:html={chevron} />
+      </button>
+      <div
+        id="transcript-panel"
+        class="transcript-clip"
+        data-clip
+      >
+        <div class="prose border-t border-border px-4 py-4 text-fg/90" data-inner>
+          {blocks.map((para) => (
+            <p data-block hidden set:html={toHtml(para)} />
+          ))}
+        </div>
       </div>
-    </details>
+      <button
+        type="button"
+        class="transcript-more hidden w-full cursor-pointer items-center justify-center gap-2 border-t border-border px-4 py-3 text-sm font-medium text-accent"
+        data-more
+      >
+        <span>Read more</span>
+        <span class="text-muted" set:html={chevron} />
+      </button>
+    </div>
   ) : (
     <div class="rounded-xl border border-dashed border-border bg-surface/60 px-4 py-6 text-center">
       <p class="font-medium">Transcript coming soon</p>
-      <p class="mt-1 text-pretty text-sm text-muted">
+      <p class="mt-1 text-pretty text-base text-muted">
         This talk was recorded live and is still being transcribed. Check back
         after the conference.
       </p>
     </div>
   )
 }
+
+<style>
+  .transcript-clip {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 200ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .transcript-clip,
+    .transcript-chevron {
+      transition: none;
+    }
+  }
+  .transcript.is-open .transcript-chevron {
+    transform: rotate(180deg);
+  }
+  .transcript-chevron {
+    display: inline-flex;
+    transition: transform 200ms ease-out;
+  }
+  .transcript-more:not(.hidden) {
+    display: flex;
+  }
+</style>
+
+<script is:inline>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const root = target.closest("[data-transcript]");
+    if (!root) return;
+
+    const openBtn = root.querySelector("[data-open]");
+    const moreBtn = root.querySelector("[data-more]");
+    const clip = root.querySelector("[data-clip]");
+    const inner = root.querySelector("[data-inner]");
+    if (!openBtn || !moreBtn || !clip || !inner) return;
+
+    const isOpenClick = Boolean(target.closest("[data-open]"));
+    const isMoreClick = Boolean(target.closest("[data-more]"));
+    if (!isOpenClick && !isMoreClick) return;
+
+    const step = Number(root.getAttribute("data-block-step") || "10");
+    const blocks = inner.querySelectorAll("[data-block]");
+    let shown = Number(root.getAttribute("data-shown") || "0");
+
+    if (isOpenClick) {
+      shown = shown === 0 ? step : 0;
+    } else {
+      shown = Math.min(shown + step, blocks.length);
+    }
+
+    shown = Math.min(Math.max(shown, 0), blocks.length);
+    root.setAttribute("data-shown", String(shown));
+
+    blocks.forEach((block, i) => {
+      block.hidden = i >= shown;
+    });
+
+    clip.style.maxHeight = shown === 0 ? "0px" : inner.scrollHeight + "px";
+    const isOpen = shown > 0;
+    root.classList.toggle("is-open", isOpen);
+    openBtn.setAttribute("aria-expanded", String(isOpen));
+    moreBtn.classList.toggle("hidden", !(isOpen && shown < blocks.length));
+  });
+</script>
