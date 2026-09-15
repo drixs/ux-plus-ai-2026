@@ -3,7 +3,7 @@ name: Xinni Chng
 role: UX Lead, AI UX Workflows
 company: Google
 order: 6
-talkTitle: What is an AI native designer?
+talkTitle: What's an AI-Native Designer?
 summary: >-
   Nobody is truly AI-native (vibe coding is barely a year old), but designers
   can become AI fluent. Xinni walks through her own agent-first workflow at

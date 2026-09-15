@@ -12,6 +12,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # static output → dist/
 npm run preview  # preview the production build
+npm run tts      # regenerate speaker "read out loud" audio (Edge neural)
 ```
 
 ## Add a speaker
@@ -41,6 +42,10 @@ Each speaker is one markdown file in `src/content/speakers/`.
 
 4. **Write the notes** in the markdown body (below the `---`). This renders as
    the "Notes" section: use headings, lists, quotes, links freely.
+5. **Generate audio:** after the summary or notes change, run `npm run tts` and
+   commit the updated files in `public/audio/`. The speaker page reads the
+   summary and notes out loud (not the transcript). Use `npm run tts -- --force`
+   to rebuild every file, or `npm run tts -- 1-albert-padin` for one speaker.
 
 ### Transcripts come later
 

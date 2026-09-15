@@ -1,0 +1,304 @@
+---
+interface Props {
+  src: string;
+}
+
+const { src } = Astro.props;
+
+const playIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+const pauseIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+const rewindIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>`;
+const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>`;
+---
+
+<div
+  class="t-toast read-aloud-bar"
+  data-read-aloud
+  role="region"
+  aria-label="Read out loud"
+>
+  <audio data-audio src={src} preload="metadata"></audio>
+  <p class="read-aloud-kicker">Read out loud</p>
+
+  <div class="flex items-center gap-1 sm:gap-2">
+    <span class="t-tt-wrap">
+      <button
+        type="button"
+        class="t-tt-trigger read-aloud-icon-btn"
+        data-skip="-10"
+        aria-label="Back 10 seconds"
+        set:html={rewindIcon}
+      />
+      <span class="t-tt" role="tooltip">Back 10s</span>
+    </span>
+
+    <button
+      type="button"
+      class="read-aloud-play-btn"
+      data-toggle
+      aria-label="Play"
+      aria-pressed="false"
+    >
+      <span class="t-icon-swap" data-state="a" data-icon-swap>
+        <span class="t-icon" data-icon="a" set:html={playIcon} />
+        <span class="t-icon" data-icon="b" set:html={pauseIcon} />
+      </span>
+    </button>
+
+    <span class="t-tt-wrap">
+      <button
+        type="button"
+        class="t-tt-trigger read-aloud-icon-btn"
+        data-skip="10"
+        aria-label="Forward 10 seconds"
+        set:html={forwardIcon}
+      />
+      <span class="t-tt" role="tooltip">Forward 10s</span>
+    </span>
+  </div>
+
+  <div class="flex min-w-0 flex-1 items-center gap-3">
+    <input
+      class="read-aloud-slider"
+      data-seek
+      type="range"
+      min="0"
+      max="1"
+      step="0.1"
+      value="0"
+      aria-label="Seek"
+    />
+    <span class="shrink-0 tabular-nums text-xs text-muted" data-time>0:00 / 0:00</span>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const SKIP = 10;
+    const WORD_RE = /(\S+)/g;
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return m + ":" + String(s).padStart(2, "0");
+    }
+
+    function wrapChunk(el) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent || parent.closest("script, style, .tts-word")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        const text = node.nodeValue || "";
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        WORD_RE.lastIndex = 0;
+        for (const match of text.matchAll(WORD_RE)) {
+          const word = match[1];
+          const index = match.index || 0;
+          if (index > last) frag.append(text.slice(last, index));
+          const span = document.createElement("span");
+          span.className = "tts-word";
+          span.dataset.text = word;
+          span.textContent = word;
+          frag.append(span);
+          last = index + word.length;
+        }
+        if (last < text.length) frag.append(text.slice(last));
+        node.parentNode.replaceChild(frag, node);
+      }
+    }
+
+    function estimateStarts(words, duration) {
+      const weights = words.map((el) => {
+        const raw = el.textContent || "";
+        const letters = raw.replace(/\W/g, "").length;
+        const pause = /[.!?…]$/.test(raw) ? 4 : /[,;:]$/.test(raw) ? 2 : 0;
+        return Math.max(letters, 1) + pause;
+      });
+      const total = weights.reduce((sum, w) => sum + w, 0) || 1;
+      let t = 0;
+      return words.map((_, i) => {
+        const start = t;
+        t += (weights[i] / total) * duration;
+        return start;
+      });
+    }
+
+    function indexAtTime(starts, time) {
+      let lo = 0;
+      let hi = starts.length - 1;
+      let found = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (starts[mid] <= time) {
+          found = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      return found;
+    }
+
+    function bindHighlight() {
+      const root = document.querySelector("[data-tts-root]");
+      if (!(root instanceof HTMLElement) || root.dataset.ttsBound) return null;
+      root.dataset.ttsBound = "1";
+      const chunks = [...root.querySelectorAll("[data-tts-chunk]")].sort(
+        (a, b) =>
+          Number(a.getAttribute("data-tts-order") || "0") -
+          Number(b.getAttribute("data-tts-order") || "0"),
+      );
+      chunks.forEach(wrapChunk);
+      const words = chunks.flatMap((chunk) => [...chunk.querySelectorAll(".tts-word")]);
+      if (!words.length) return null;
+
+      let starts = [];
+      let current = -1;
+      let lastScroll = 0;
+
+      const clear = () => {
+        root.classList.remove("is-playing");
+        if (current >= 0) words[current].classList.remove("is-current", "t-shimmer");
+        words.forEach((word) => word.classList.remove("is-spoken"));
+        current = -1;
+      };
+
+      const activate = (index, playing) => {
+        if (!playing) {
+          if (current >= 0) {
+            words[current].classList.remove("is-current", "t-shimmer");
+            current = -1;
+          }
+          root.classList.remove("is-playing");
+          return;
+        }
+        root.classList.add("is-playing");
+        if (index === current) return;
+        if (index < current) {
+          words.forEach((word, i) => {
+            word.classList.toggle("is-spoken", i < index);
+            word.classList.remove("is-current", "t-shimmer");
+          });
+        } else if (current >= 0) {
+          for (let i = current; i < index; i++) words[i].classList.add("is-spoken");
+          words[current].classList.remove("is-current", "t-shimmer");
+        }
+        const word = words[index];
+        word.classList.add("is-current", "t-shimmer");
+        current = index;
+        const now = performance.now();
+        if (now - lastScroll > 400) {
+          const rect = word.getBoundingClientRect();
+          const inView = rect.top > 96 && rect.bottom < window.innerHeight - 140;
+          if (!inView) {
+            word.scrollIntoView({
+              block: "center",
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth",
+            });
+          }
+          lastScroll = now;
+        }
+      };
+
+      return {
+        tick(currentTime, duration, playing) {
+          if (!duration || !Number.isFinite(duration)) return;
+          if (!starts.length) starts = estimateStarts(words, duration);
+          activate(indexAtTime(starts, currentTime), playing);
+        },
+        stop: clear,
+      };
+    }
+
+    const root = document.querySelector("[data-read-aloud]");
+    if (!(root instanceof HTMLElement) || root.dataset.bound) return;
+    root.dataset.bound = "1";
+
+    const audio = root.querySelector("[data-audio]");
+    const toggle = root.querySelector("[data-toggle]");
+    const swap = root.querySelector("[data-icon-swap]");
+    const seek = root.querySelector("[data-seek]");
+    const timeLabel = root.querySelector("[data-time]");
+    if (
+      !(audio instanceof HTMLAudioElement) ||
+      !(toggle instanceof HTMLButtonElement) ||
+      !(seek instanceof HTMLInputElement) ||
+      !(timeLabel instanceof HTMLElement)
+    ) {
+      return;
+    }
+
+    const highlight = bindHighlight();
+    window.setTimeout(() => root.classList.add("is-open"), 40);
+
+    let scrubbing = false;
+
+    const sync = () => {
+      const playing = !audio.paused && !audio.ended;
+      toggle.setAttribute("aria-pressed", String(playing));
+      toggle.setAttribute("aria-label", playing ? "Pause" : "Play");
+      if (swap) swap.setAttribute("data-state", playing ? "b" : "a");
+      if (!scrubbing) seek.value = String(audio.currentTime || 0);
+      timeLabel.textContent =
+        formatTime(audio.currentTime) + " / " + formatTime(audio.duration || 0);
+      highlight?.tick(audio.currentTime, audio.duration || 0, playing);
+    };
+
+    audio.addEventListener("loadedmetadata", () => {
+      seek.max = String(audio.duration || 1);
+      sync();
+    });
+    audio.addEventListener("timeupdate", sync);
+    audio.addEventListener("play", sync);
+    audio.addEventListener("pause", sync);
+    audio.addEventListener("ended", () => {
+      audio.currentTime = 0;
+      highlight?.stop();
+      sync();
+    });
+
+    toggle.addEventListener("click", () => {
+      if (audio.paused) void audio.play();
+      else audio.pause();
+    });
+
+    root.querySelectorAll("[data-skip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-skip") || "0");
+        audio.currentTime = Math.min(
+          Math.max(audio.currentTime + delta, 0),
+          audio.duration || 0,
+        );
+        sync();
+      });
+    });
+
+    seek.addEventListener("pointerdown", () => {
+      scrubbing = true;
+    });
+    seek.addEventListener("input", () => {
+      audio.currentTime = Number(seek.value);
+      sync();
+    });
+    seek.addEventListener("change", () => {
+      scrubbing = false;
+      audio.currentTime = Number(seek.value);
+      sync();
+    });
+
+    window.addEventListener("pagehide", () => audio.pause());
+  })();
+</script>

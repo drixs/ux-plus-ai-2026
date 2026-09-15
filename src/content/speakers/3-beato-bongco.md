@@ -3,7 +3,7 @@ name: Beato Bongco
 role: CEO & Co-Founder
 company: anycase.ai
 order: 3
-talkTitle: Invisible work is the product
+talkTitle: "Public on Paper: Trust Starts Before the Answer"
 summary: >-
   Beato builds legal AI in a country where the law is public but access depends
   on who you know. Before anycase could be a smarter search engine it had to be

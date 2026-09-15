@@ -3,7 +3,7 @@ name: Dan Cariño
 role: Member of Design Staff
 company: OpenAI Deploy Co.
 order: 5
-talkTitle: How to strategize yourself into an AI company
+talkTitle: Strategizing Your Way Into an AI-Native Company
 summary: >-
   Dan left his job, felt behind next to the AI builders posting weekend
   launches, and instead of asking how to bolt AI onto his current work asked
