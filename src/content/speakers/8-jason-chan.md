@@ -3,7 +3,7 @@ name: Jason Chan
 role: Former Head of Design · Ex-PlayStation, Twitch
 company: Quora
 order: 8
-talkTitle: Embrace the imposter
+talkTitle: "Embrace the Imposter: 5 Lessons That'll Make You a Better Designer in the Age of AI"
 summary: >-
   Twenty years in, from visual designer at eBay with no UX training to building
   Poe at Quora, Jason still feels like an imposter, and his argument is that the

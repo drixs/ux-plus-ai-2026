@@ -5,7 +5,7 @@ company: AMD
 order: 5
 # Sponsor slot, not a talk. Underscore prefix keeps this file out of the
 # speakers collection; rename it back to 5-lance-mendoza.md to publish.
-talkTitle: To be announced
+talkTitle: AMD and AI
 summary: >-
   Talk details coming soon. Notes, slide photos, and the full transcript will be
   posted here after the session.
