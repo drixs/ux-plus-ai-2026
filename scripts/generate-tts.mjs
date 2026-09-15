@@ -25,6 +25,7 @@ const VOICE = "en-US-AvaNeural";
 const FORMAT = OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3;
 const CHUNK_CHARS = 2200;
 const CHUNK_PAUSE_MS = 400;
+const CHUNK_TIMEOUT_MS = 90_000;
 
 const args = process.argv.slice(2);
 const force = args.includes("--force");
@@ -64,7 +65,8 @@ function markdownToSpeech(md) {
 }
 
 function spokenScript({ name, talkTitle, summary, notes }) {
-  const parts = [`${name}. ${talkTitle}.`, "Quick summary.", summary.trim()];
+  const title = String(talkTitle ?? "").replace(/\s+/g, " ").trim();
+  const parts = [`${name}. ${title}.`, "Quick summary.", summary.trim()];
   if (notes) {
     parts.push("In-depth notes.", notes);
   }
@@ -122,6 +124,23 @@ function chunkText(text, max = CHUNK_CHARS) {
   return chunks;
 }
 
+async function withTimeout(promise, ms, label) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`${label} timed out after ${ms}ms`)),
+          ms,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function collectStream(stream) {
   const chunks = [];
   for await (const chunk of stream) {
@@ -132,7 +151,11 @@ async function collectStream(stream) {
 
 async function synthesizeChunk(tts, text) {
   const { audioStream } = tts.toStream(escapeXml(text));
-  const buffer = await collectStream(audioStream);
+  const buffer = await withTimeout(
+    collectStream(audioStream),
+    CHUNK_TIMEOUT_MS,
+    "Edge TTS stream",
+  );
   if (!buffer.length) {
     throw new Error("Edge TTS returned empty audio");
   }

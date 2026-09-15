@@ -195,12 +195,13 @@ const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="
           words[current].classList.remove("is-current", "t-shimmer");
         }
         const word = words[index];
+        word.classList.remove("is-spoken");
         word.classList.add("is-current", "t-shimmer");
         current = index;
         const now = performance.now();
-        if (now - lastScroll > 400) {
+        if (now - lastScroll > 700) {
           const rect = word.getBoundingClientRect();
-          const inView = rect.top > 96 && rect.bottom < window.innerHeight - 140;
+          const inView = rect.top > 120 && rect.bottom < window.innerHeight - 160;
           if (!inView) {
             word.scrollIntoView({
               block: "center",
@@ -245,6 +246,7 @@ const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="
     window.setTimeout(() => root.classList.add("is-open"), 40);
 
     let scrubbing = false;
+    let raf = 0;
 
     const sync = () => {
       const playing = !audio.paused && !audio.ended;
@@ -257,14 +259,28 @@ const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="
       highlight?.tick(audio.currentTime, audio.duration || 0, playing);
     };
 
+    const loop = () => {
+      sync();
+      if (!audio.paused && !audio.ended) raf = requestAnimationFrame(loop);
+    };
+
+    const startLoop = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    };
+
     audio.addEventListener("loadedmetadata", () => {
       seek.max = String(audio.duration || 1);
       sync();
     });
     audio.addEventListener("timeupdate", sync);
-    audio.addEventListener("play", sync);
-    audio.addEventListener("pause", sync);
+    audio.addEventListener("play", startLoop);
+    audio.addEventListener("pause", () => {
+      cancelAnimationFrame(raf);
+      sync();
+    });
     audio.addEventListener("ended", () => {
+      cancelAnimationFrame(raf);
       audio.currentTime = 0;
       highlight?.stop();
       sync();
