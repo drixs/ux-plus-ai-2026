@@ -5,10 +5,17 @@ import logo from "../assets/uxai-logo.svg?raw";
 interface Props {
   title: string;
   description?: string;
+  narrow?: boolean;
 }
 
-const { title, description = "Speaker notes, slides & transcripts from UX+AI 2026." } =
-  Astro.props;
+const {
+  title,
+  description = "Speaker notes, slides & transcripts from UX+AI 2026.",
+  narrow = false,
+} = Astro.props;
+
+const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
 ---
 
 <!doctype html>
@@ -22,6 +29,15 @@ const { title, description = "Speaker notes, slides & transcripts from UX+AI 202
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem("theme") === "light") {
+            document.documentElement.classList.add("light");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
@@ -39,13 +55,32 @@ const { title, description = "Speaker notes, slides & transcripts from UX+AI 202
           <span class="logo-mark inline-flex" set:html={logo} />
           <span class="text-sm text-muted">2026</span>
         </a>
-        <a href="/" class="text-sm text-muted transition-colors hover:text-fg">
-          All speakers
-        </a>
+        <div class="flex items-center gap-3">
+          <a href="/" class="text-sm text-muted transition-colors hover:text-fg">
+            All speakers
+          </a>
+          <button
+            type="button"
+            class="theme-toggle"
+            data-theme-toggle
+            aria-label="Use light theme"
+          >
+            <span class="t-icon-swap" data-state="a" data-theme-icons>
+              <span class="t-icon" data-icon="a" set:html={sunIcon} />
+              <span class="t-icon" data-icon="b" set:html={moonIcon} />
+            </span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main id="main" class="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+    <main
+      id="main"
+      class:list={[
+        "mx-auto px-4 py-8 sm:py-12",
+        narrow ? "max-w-[720px]" : "max-w-5xl",
+      ]}
+    >
       <slot />
     </main>
 
@@ -110,19 +145,56 @@ const { title, description = "Speaker notes, slides & transcripts from UX+AI 202
       .back-to-top[hidden] {
         display: none;
       }
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border: none;
+        background: transparent;
+        color: var(--color-muted);
+        cursor: pointer;
+        border-radius: 6px;
+      }
+      .theme-toggle:hover {
+        color: var(--color-fg);
+      }
     </style>
 
     <script is:inline>
       (function () {
-        const button = document.querySelector("[data-back-to-top]");
-        if (!button) return;
+        const root = document.documentElement;
+        const button = document.querySelector("[data-theme-toggle]");
+        if (button) {
+          const icons = button.querySelector("[data-theme-icons]");
+          const sync = () => {
+            const light = root.classList.contains("light");
+            button.setAttribute(
+              "aria-label",
+              light ? "Use dark theme" : "Use light theme",
+            );
+            if (icons) icons.setAttribute("data-state", light ? "b" : "a");
+          };
+          sync();
+          button.addEventListener("click", () => {
+            const light = root.classList.toggle("light");
+            try {
+              localStorage.setItem("theme", light ? "light" : "dark");
+            } catch (e) {}
+            sync();
+          });
+        }
+
+        const topButton = document.querySelector("[data-back-to-top]");
+        if (!topButton) return;
         const THRESHOLD = 500;
         const toggle = () => {
-          button.hidden = window.scrollY < THRESHOLD;
+          topButton.hidden = window.scrollY < THRESHOLD;
         };
         window.addEventListener("scroll", toggle, { passive: true });
         toggle();
-        button.addEventListener("click", () => {
+        topButton.addEventListener("click", () => {
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
         });
