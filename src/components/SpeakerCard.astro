@@ -8,13 +8,15 @@ interface Props {
 
 const { speaker } = Astro.props;
 const { name, role, company, talkTitle, photo } = speaker.data;
+const meta = company ? `${role} · ${company}` : role;
+const title = talkTitle.replace(/\s+/g, " ").trim();
 ---
 
 <a
   href={`/speakers/${speaker.id}`}
   class="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
 >
-  <div class="aspect-square overflow-hidden bg-white">
+  <div class="aspect-square overflow-hidden bg-surface">
     <Image
       src={photo}
       alt={`Portrait of ${name}`}
@@ -26,11 +28,15 @@ const { name, role, company, talkTitle, photo } = speaker.data;
   </div>
   <div class="flex flex-1 flex-col gap-1 p-4">
     <h2 class="text-lg font-semibold leading-tight">{name}</h2>
-    <p class="text-sm text-muted">
-      {role}{company ? ` · ${company}` : ""}
+    <p class="card-marquee text-sm text-muted" data-card-marquee>
+      <span class="card-marquee-track">
+        <span class="card-marquee-item">{meta}</span>
+      </span>
     </p>
-    <p class="mt-2 line-clamp-3 whitespace-pre-line text-pretty text-base text-fg/90">
-      {talkTitle}
+    <p class="card-marquee mt-2 text-base text-fg/90" data-card-marquee>
+      <span class="card-marquee-track">
+        <span class="card-marquee-item">{title}</span>
+      </span>
     </p>
     <span
       class="mt-auto pt-3 text-sm font-medium text-accent"
@@ -40,3 +46,132 @@ const { name, role, company, talkTitle, photo } = speaker.data;
     </span>
   </div>
 </a>
+
+<style>
+  .card-marquee {
+    overflow: hidden;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .card-marquee-track {
+    display: inline-flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .card-marquee-item {
+    flex: none;
+    white-space: nowrap;
+  }
+  .card-marquee.is-overflowing .card-marquee-item {
+    padding-inline-end: 2rem;
+  }
+  .card-marquee.is-overflowing {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 0.75rem,
+      #000 calc(100% - 0.75rem),
+      transparent
+    );
+  }
+  .card-marquee.is-overflowing .card-marquee-track {
+    animation: card-marquee var(--marquee-duration, 12s) linear infinite;
+  }
+  .group:hover .card-marquee.is-overflowing .card-marquee-track,
+  .group:focus-visible .card-marquee.is-overflowing .card-marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes card-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-marquee.is-overflowing {
+      mask-image: none;
+    }
+    .card-marquee.is-overflowing .card-marquee-track {
+      display: block;
+      width: 100%;
+      animation: none;
+    }
+    .card-marquee.is-overflowing .card-marquee-item {
+      display: block;
+      overflow: hidden;
+      padding-inline-end: 0;
+      text-overflow: ellipsis;
+    }
+  }
+</style>
+
+<script>
+  const SPEED_PX_PER_SEC = 36;
+
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function setup(el: HTMLElement) {
+    const track = el.querySelector<HTMLElement>(".card-marquee-track");
+    const item = track?.querySelector<HTMLElement>(
+      ".card-marquee-item:not([data-marquee-clone])",
+    );
+    if (!track || !item) return;
+
+    item.style.paddingInlineEnd = "0px";
+    const textWidth = item.scrollWidth;
+    item.style.paddingInlineEnd = "";
+    const overflowing = textWidth > el.clientWidth + 1;
+
+    if (!overflowing) {
+      track.querySelectorAll("[data-marquee-clone]").forEach((n) => n.remove());
+      el.classList.remove("is-overflowing");
+      el.style.removeProperty("--marquee-duration");
+      return;
+    }
+
+    el.classList.add("is-overflowing");
+    if (prefersReducedMotion()) return;
+
+    if (!track.querySelector("[data-marquee-clone]")) {
+      const clone = item.cloneNode(true) as HTMLElement;
+      clone.setAttribute("aria-hidden", "true");
+      clone.setAttribute("data-marquee-clone", "");
+      track.appendChild(clone);
+    }
+
+    const duration = `${Math.max(8, item.offsetWidth / SPEED_PX_PER_SEC).toFixed(2)}s`;
+    if (el.style.getPropertyValue("--marquee-duration") !== duration) {
+      el.style.setProperty("--marquee-duration", duration);
+    }
+  }
+
+  function setupAll() {
+    document
+      .querySelectorAll<HTMLElement>("[data-card-marquee]")
+      .forEach(setup);
+  }
+
+  let frame = 0;
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      setupAll();
+    });
+  }
+
+  const observer = new ResizeObserver(schedule);
+  document
+    .querySelectorAll<HTMLElement>("[data-card-marquee]")
+    .forEach((el) => observer.observe(el));
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(setupAll);
+  } else {
+    setupAll();
+  }
+</script>

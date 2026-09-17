@@ -75,33 +75,33 @@
 }
 
 /* ── Design tokens ─────────────────────────────────────────────────────────
-   Light, fully neutral grayscale theme (single theme, no toggle). Accent is a
-   near-black used sparingly for emphasis (one accent per view). oklch
-   (chroma 0) for a perceptually-uniform, maintainable palette. Names map to
-   Tailwind utilities automatically: --color-accent → bg-accent / text-accent. */
+   Dark-default grayscale theme. Light is an optional override on html.light.
+   Accent is near-white in dark (near-black in light), used sparingly for
+   emphasis (one accent per view). oklch (chroma 0) for a perceptually-uniform
+   palette. Names map to Tailwind utilities: --color-accent → bg-accent. */
 @theme {
-  --color-bg: oklch(0.96 0 0);
-  --color-surface: oklch(1 0 0);
-  --color-surface-2: oklch(0.93 0 0);
-  --color-border: oklch(0.86 0 0);
-  --color-fg: oklch(0.21 0 0);
-  --color-muted: oklch(0.5 0 0);
-  --color-accent: oklch(0.28 0 0);
-  --color-accent-strong: oklch(0.18 0 0);
-  --color-accent-fg: oklch(0.98 0 0);
-  --color-title: oklch(0.45 0.19 255);
+  --color-bg: oklch(0.16 0 0);
+  --color-surface: oklch(0.21 0 0);
+  --color-surface-2: oklch(0.26 0 0);
+  --color-border: oklch(0.32 0 0);
+  --color-fg: oklch(0.93 0 0);
+  --color-muted: oklch(0.68 0 0);
+  --color-accent: oklch(0.92 0 0);
+  --color-accent-strong: oklch(0.98 0 0);
+  --color-accent-fg: oklch(0.18 0 0);
+  --color-title: oklch(0.72 0.14 255);
 
   /* shadcn/ui tokens mapped onto the existing grayscale palette. */
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.21 0 0);
-  --color-primary: oklch(0.28 0 0);
-  --color-primary-foreground: oklch(0.98 0 0);
-  --color-secondary: oklch(0.93 0 0);
-  --color-secondary-foreground: oklch(0.21 0 0);
-  --color-accent-foreground: oklch(0.98 0 0);
-  --color-input: oklch(0.86 0 0);
-  --color-ring: oklch(0.28 0 0);
-  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-background: oklch(0.16 0 0);
+  --color-foreground: oklch(0.93 0 0);
+  --color-primary: oklch(0.92 0 0);
+  --color-primary-foreground: oklch(0.18 0 0);
+  --color-secondary: oklch(0.26 0 0);
+  --color-secondary-foreground: oklch(0.93 0 0);
+  --color-accent-foreground: oklch(0.18 0 0);
+  --color-input: oklch(0.32 0 0);
+  --color-ring: oklch(0.92 0 0);
+  --color-destructive: oklch(0.65 0.2 25);
   --color-destructive-foreground: oklch(0.98 0 0);
   --radius-md: 0.5rem;
 
@@ -129,10 +129,43 @@
   --text-5xl--line-height: 1.1;
 }
 
+html.light {
+  --color-bg: oklch(0.96 0 0);
+  --color-surface: oklch(1 0 0);
+  --color-surface-2: oklch(0.93 0 0);
+  --color-border: oklch(0.86 0 0);
+  --color-fg: oklch(0.21 0 0);
+  --color-muted: oklch(0.5 0 0);
+  --color-accent: oklch(0.28 0 0);
+  --color-accent-strong: oklch(0.18 0 0);
+  --color-accent-fg: oklch(0.98 0 0);
+  --color-title: oklch(0.45 0.19 255);
+
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.21 0 0);
+  --color-primary: oklch(0.28 0 0);
+  --color-primary-foreground: oklch(0.98 0 0);
+  --color-secondary: oklch(0.93 0 0);
+  --color-secondary-foreground: oklch(0.21 0 0);
+  --color-accent-foreground: oklch(0.98 0 0);
+  --color-input: oklch(0.86 0 0);
+  --color-ring: oklch(0.28 0 0);
+  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-destructive-foreground: oklch(0.98 0 0);
+
+  --shimmer-base: #6e6e6e;
+  --shimmer-highlight: #ededed;
+  --tt-bg: #ffffff;
+  --tt-fg: #2f2f2f;
+
+  color-scheme: light;
+}
+
 @layer base {
   html {
     background-color: var(--color-bg);
     color: var(--color-fg);
+    color-scheme: dark;
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
   }
@@ -264,8 +297,8 @@
   --icon-swap-ease: ease-in-out;
 
   --shimmer-dur: 2000ms;
-  --shimmer-base: #6e6e6e;
-  --shimmer-highlight: #ededed;
+  --shimmer-base: #8a8a8a;
+  --shimmer-highlight: #f2f2f2;
   --shimmer-band: 400%;
   --shimmer-ease: linear;
 
@@ -282,8 +315,8 @@
   --tt-delay: 80ms;
   --tt-in-ease: ease-out;
   --tt-out-ease: ease-out;
-  --tt-bg: #ffffff;
-  --tt-fg: #2f2f2f;
+  --tt-bg: #2a2a2a;
+  --tt-fg: #f2f2f2;
 }
 
 .t-icon-swap {

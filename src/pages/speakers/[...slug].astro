@@ -35,7 +35,7 @@ const hasAudio = fs.existsSync(
 );
 ---
 
-<BaseLayout title={`${name} · UX+AI 2026`} description={summaryParagraphs[0]}>
+<BaseLayout title={`${name} · UX+AI 2026`} description={summaryParagraphs[0]} narrow>
   <a href="/" class="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-fg">
     &larr; All speakers
   </a>
@@ -48,7 +48,7 @@ const hasAudio = fs.existsSync(
         alt={`Portrait of ${name}`}
         width={160}
         height={160}
-        class="size-28 shrink-0 rounded-2xl bg-white object-cover grayscale sm:size-40"
+        class="size-28 shrink-0 rounded-2xl bg-surface object-cover grayscale sm:size-40"
       />
       <div>
         <h1 class="text-3xl font-bold leading-tight sm:text-4xl" data-tts-chunk data-tts-order="1">{name}</h1>
