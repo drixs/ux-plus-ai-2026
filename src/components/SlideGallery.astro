@@ -146,6 +146,8 @@ const items = await Promise.all(
 
     let closeTimer = 0;
     let ignoreBackdrop = false;
+    const snaps = [...document.querySelectorAll<HTMLButtonElement>(".snap-open")];
+    let index = 0;
 
     const resetSkel = () => {
       if (!skel || !skeleton) return;
@@ -170,6 +172,22 @@ const items = await Promise.all(
       modal.classList.add("is-open");
     };
 
+    const showAt = (i: number) => {
+      if (!modalImg || snaps.length === 0) return;
+      index = ((i % snaps.length) + snaps.length) % snaps.length;
+      const btn = snaps[index];
+      const fullSrc = btn.dataset.fullSrc;
+      const alt = btn.dataset.alt ?? "";
+      if (!fullSrc) return;
+      window.clearTimeout(closeTimer);
+      resetSkel();
+      modalImg.alt = alt;
+      if (modalImg.getAttribute("src") !== fullSrc) {
+        modalImg.src = fullSrc;
+      }
+      revealIfLoaded();
+    };
+
     const closeModal = () => {
       if (!dialog.open || !modal) return;
       modal.classList.remove("is-open");
@@ -185,29 +203,41 @@ const items = await Promise.all(
       skel?.classList.add("is-revealed");
     });
 
-    document.querySelectorAll<HTMLButtonElement>(".snap-open").forEach((btn) => {
+    snaps.forEach((btn, i) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const fullSrc = btn.dataset.fullSrc;
-        const alt = btn.dataset.alt ?? "";
-        if (!fullSrc || !modalImg) return;
-        window.clearTimeout(closeTimer);
-        resetSkel();
-        modalImg.alt = alt;
-        if (modalImg.getAttribute("src") !== fullSrc) {
-          modalImg.src = fullSrc;
-        } else {
-          revealIfLoaded();
+        if (!modalImg) return;
+        showAt(i);
+        if (!dialog.open) {
+          ignoreBackdrop = true;
+          dialog.showModal();
+          void dialog.offsetWidth;
+          openModal();
+          requestAnimationFrame(() => {
+            ignoreBackdrop = false;
+          });
         }
-        ignoreBackdrop = true;
-        dialog.showModal();
-        void dialog.offsetWidth;
-        openModal();
         revealIfLoaded();
-        requestAnimationFrame(() => {
-          ignoreBackdrop = false;
-        });
       });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!dialog.open) return;
+      const target = e.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        showAt(index + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        showAt(index - 1);
+      }
     });
 
     dialog.querySelector<HTMLButtonElement>("[data-close]")?.addEventListener("click", (e) => {

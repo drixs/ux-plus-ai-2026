@@ -169,7 +169,7 @@ const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="
 
       const clear = () => {
         root.classList.remove("is-playing");
-        if (current >= 0) words[current].classList.remove("is-current", "t-shimmer");
+        if (current >= 0) words[current].classList.remove("is-current");
         words.forEach((word) => word.classList.remove("is-spoken"));
         current = -1;
       };
@@ -177,7 +177,7 @@ const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="
       const activate = (index, playing) => {
         if (!playing) {
           if (current >= 0) {
-            words[current].classList.remove("is-current", "t-shimmer");
+            words[current].classList.remove("is-current");
             current = -1;
           }
           root.classList.remove("is-playing");
@@ -188,15 +188,15 @@ const forwardIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="
         if (index < current) {
           words.forEach((word, i) => {
             word.classList.toggle("is-spoken", i < index);
-            word.classList.remove("is-current", "t-shimmer");
+            word.classList.remove("is-current");
           });
         } else if (current >= 0) {
           for (let i = current; i < index; i++) words[i].classList.add("is-spoken");
-          words[current].classList.remove("is-current", "t-shimmer");
+          words[current].classList.remove("is-current");
         }
         const word = words[index];
         word.classList.remove("is-spoken");
-        word.classList.add("is-current", "t-shimmer");
+        word.classList.add("is-current");
         current = index;
         const now = performance.now();
         if (now - lastScroll > 700) {

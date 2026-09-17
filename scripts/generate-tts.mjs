@@ -1,7 +1,7 @@
 /**
  * Pre-generate Edge neural MP3s for published speaker pages.
  *
- * Reads summary + notes (never the transcript), synthesizes with
+ * Reads name, title, summary + notes (never the transcript), synthesizes with
  * en-US-AvaNeural, and writes public/audio/{id}.mp3 plus a hash sidecar
  * so unchanged speakers are skipped on reruns.
  *
@@ -66,7 +66,7 @@ function markdownToSpeech(md) {
 
 function spokenScript({ name, talkTitle, summary, notes }) {
   const title = String(talkTitle ?? "").replace(/\s+/g, " ").trim();
-  const parts = [`${name}. ${title}.`, "Quick summary.", summary.trim()];
+  const parts = [`${name}. ${title}.`, summary.trim()];
   if (notes) {
     parts.push("In-depth notes.", notes);
   }

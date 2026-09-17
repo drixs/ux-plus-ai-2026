@@ -1,79 +1,5 @@
 @import "tailwindcss";
 
-/* ── Switzer typeface ──────────────────────────────────────────────────────
-   Static OTF weights served from /public/fonts. Only weights actually used
-   are downloaded by the browser. Falls back to the device system sans. */
-@font-face {
-  font-family: "Switzer";
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Thin.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Extralight.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Light.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Regular.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-  src: url("/fonts/Switzer-Italic.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Medium.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Semibold.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Bold.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Extrabold.otf") format("opentype");
-}
-@font-face {
-  font-family: "Switzer";
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-  src: url("/fonts/Switzer-Black.otf") format("opentype");
-}
-
 /* ── Design tokens ─────────────────────────────────────────────────────────
    Dark-default grayscale theme. Light is an optional override on html.light.
    Accent is near-white in dark (near-black in light), used sparingly for
@@ -105,8 +31,8 @@
   --color-destructive-foreground: oklch(0.98 0 0);
   --radius-md: 0.5rem;
 
-  --font-sans: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
 
   /* Type scale from a 14px body (html stays 16px so rem spacing does not shrink). */
   --text-xs: 0.6875rem; /* 11px */
@@ -157,6 +83,8 @@ html.light {
   --shimmer-highlight: #ededed;
   --tt-bg: #ffffff;
   --tt-fg: #2f2f2f;
+  --tts-pending: oklch(0.70 0 0);
+  --tts-spoken: oklch(0.40 0 0);
 
   color-scheme: light;
 }
@@ -330,6 +258,8 @@ html.light {
   --tt-out-ease: ease-out;
   --tt-bg: #2a2a2a;
   --tt-fg: #f2f2f2;
+  --tts-pending: oklch(0.42 0 0);
+  --tts-spoken: oklch(0.78 0 0);
 }
 
 .t-icon-swap {
@@ -563,13 +493,16 @@ html.light {
 }
 
 [data-tts-root].is-playing .tts-word {
-  color: var(--shimmer-base);
+  color: var(--tts-pending);
 }
 [data-tts-root].is-playing .tts-word.is-spoken {
+  color: var(--tts-spoken);
+}
+[data-tts-root].is-playing .tts-word.is-current {
   color: var(--color-fg);
 }
 .tts-word {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 8.5rem;
   scroll-margin-bottom: 6.5rem;
   transition: color var(--duration-fast) var(--ease-in-out);
 }
@@ -577,20 +510,21 @@ html.light {
 .read-aloud-bar {
   position: fixed;
   left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 30px);
   z-index: 40;
   display: flex;
   width: min(40rem, calc(100vw - 2rem));
   align-items: center;
   gap: 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background: color-mix(in oklch, var(--color-surface) 92%, transparent);
-  padding: 0.65rem 0.85rem;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--color-surface) 72%, transparent);
+  padding: 0.55rem 1rem;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.04),
     0 8px 28px rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 .t-toast.read-aloud-bar {
   transform: translateX(-50%) translateY(var(--toast-distance)) scale(var(--toast-scale));
@@ -619,7 +553,7 @@ html.light {
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.5rem;
+  border-radius: 9999px;
   cursor: pointer;
   color: var(--color-fg);
   background: transparent;
@@ -662,7 +596,7 @@ html.light {
 }
 
 body:has([data-read-aloud]) .back-to-top {
-  bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+  bottom: calc(max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem)) + 30px);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,6 +13,7 @@ const {
   description = "Speaker notes, slides & transcripts from UX+AI 2026.",
   narrow = false,
 } = Astro.props;
+const showBackToTop = Astro.url.pathname !== "/";
 
 const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
 const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
@@ -88,8 +89,8 @@ const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
       class="mt-16 border-t border-border"
       style="padding-bottom: env(safe-area-inset-bottom);"
     >
-      <div class="mx-auto max-w-5xl px-4 py-8 text-base text-muted">
-        <p class="text-pretty">
+      <div class="mx-auto max-w-5xl overflow-x-auto px-4 py-8 text-muted">
+        <p class="whitespace-nowrap text-center text-sm">
           An independent set of notes from UX+AI 2026, put together for designers
           who could not attend in person. This site is not affiliated with the
           event organizers.
@@ -97,14 +98,19 @@ const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
       </div>
     </footer>
 
-    <button
-      type="button"
-      class="back-to-top"
-      data-back-to-top
-      hidden
-    >
-      Back to top
-    </button>
+    {
+      showBackToTop && (
+        <button
+          type="button"
+          class="t-toast back-to-top"
+          data-back-to-top
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          Back to top
+        </button>
+      )
+    }
 
     <style>
       .logo-mark :global(svg) {
@@ -138,12 +144,13 @@ const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
         font-weight: 500;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        padding: 0.65rem 0.85rem;
-        border-radius: 8px;
+        padding: 0.65rem 1.1rem;
+        border-radius: 9999px;
         cursor: pointer;
+        pointer-events: none;
       }
-      .back-to-top[hidden] {
-        display: none;
+      .back-to-top.is-open {
+        pointer-events: auto;
       }
       .theme-toggle {
         display: inline-flex;
@@ -190,7 +197,10 @@ const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
         if (!topButton) return;
         const THRESHOLD = 500;
         const toggle = () => {
-          topButton.hidden = window.scrollY < THRESHOLD;
+          const show = window.scrollY >= THRESHOLD;
+          topButton.classList.toggle("is-open", show);
+          topButton.setAttribute("aria-hidden", show ? "false" : "true");
+          topButton.tabIndex = show ? 0 : -1;
         };
         window.addEventListener("scroll", toggle, { passive: true });
         toggle();
