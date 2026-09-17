@@ -3,7 +3,7 @@ name: Bryl Lim
 role: Founder
 company: AppBuildersPH
 order: 7
-talkTitle: User-driven UX, or letting users shape what you build
+talkTitle: "User-Driven UX: Letting Users Shape What You Build"
 summary: >-
   Bryl is an engineer, not a designer. He had one weekend to prepare a
   university talk on vibe coding, so instead of slides he built a budget app

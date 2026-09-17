@@ -3,7 +3,9 @@ name: Albert Padin
 role: Chief Product & Innovation Officer
 company: mWell
 order: 1
-talkTitle: The power of reframing, or what happens when you give AI to a whole team
+talkTitle: |-
+  Using AI across large teams.
+  Where it works and where it breaks.
 summary: >-
   Albert is a developer who has rolled AI out to two organizations, a startup
   studio and a health tech platform, and he came to share what worked, what

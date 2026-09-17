@@ -3,7 +3,7 @@ name: Pia Besmonte
 role: Lead Writer · Marketing Manager, Swarm
 company: The Philippine AI Report
 order: 2
-talkTitle: Why are there no designers in the room?
+talkTitle: The Philippine AI Report
 summary: >-
   Pia's team surveyed 175 Philippine and global organizations for The Philippine
   AI Report, and the number she wants everyone to sit with is seven: of 66
