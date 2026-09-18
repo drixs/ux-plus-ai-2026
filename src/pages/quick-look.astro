@@ -1,0 +1,280 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Hand-authored "Quick Look" data, keyed by the speaker slug (the filename
+// without its numeric prefix). Merged with the speakers collection below so
+// names, roles, and headshots stay in sync with the rest of the site.
+type QuickLook = {
+  workflow: string;
+  offload: string[];
+  keep: string[];
+  trust: string;
+};
+
+const quickLook: Record<string, QuickLook> = {
+  "albert-padin": {
+    workflow:
+      "Give the whole team AI, let it explode, then govern. Slide builds: record conversations and notes, feed them into one ChatGPT session for an outline, hand that to Claude for HTML slides, then direct it slide by slide.",
+    offload: ["Creation and first drafts", "Execution", "Slide and production work"],
+    keep: [
+      "Judgment and standards",
+      "Imagination: deciding what to build",
+      "Team thinking, not team execution",
+    ],
+    trust:
+      "Built JarrheyOS, a reviewer's taste and standards encoded into AI, commenting on docs under his own name. Automate the reviewer, not just the maker.",
+  },
+  "pia-besmonte": {
+    workflow:
+      "Words-first. Describes what she dislikes to build tools. Stack: notetakers, Conductor, Claude Code. Writes first, prompts second, to keep the work hers.",
+    offload: ["News reports and monitoring", "Internal task automation"],
+    keep: [
+      "The part the user actually experiences",
+      "Voice and identity: never em dashes in email",
+    ],
+    trust:
+      "Provenance, the traceable human origin of the work. Wary of skill decay and guardrail failure (her news tool drifted into AI-cult content by day three).",
+  },
+  "beato-bongco": {
+    workflow:
+      "Data lake first: a runner collects government documents by motorcycle, then OCR, lawyer-in-the-loop cleaning, RAG grounding, and monthly bar-exam plus custom evals.",
+    offload: ["Search and retrieval", "Drafting", "First-pass answers"],
+    keep: [
+      "Correction: a lawyer holds the pen",
+      "Final approval where the cost of wrong is high",
+      "No full automation in law or medicine",
+    ],
+    trust:
+      "Every claim linked to its canonical source. Auditable edit trail, metadata locked to lawyers, provider-agnostic with fallbacks. You are liable for whatever slop you put out.",
+  },
+  "bianca-jimenez-wen": {
+    workflow:
+      "Pen and paper before the terminal. Guidelines written down first, so AI stays a tool for reaching high fidelity rather than deciding the solution.",
+    offload: ["Getting to high fidelity", "Shipping", "The corner-radius grind"],
+    keep: [
+      "A strong perspective and conviction",
+      "Curation and point of view",
+      "Her own eye: camera roll over Pinterest",
+    ],
+    trust:
+      "Deliberate skepticism: her skeptic instinct paired with an early-adopter co-founder keeps the work from reading as generic.",
+  },
+  "dan-carino": {
+    workflow:
+      "Never in Figma: lives in Codex, building coded prototypes. Splits the career problem into readiness (craft) versus access (a way in).",
+    offload: ["Production and prototyping"],
+    keep: [
+      "Reasoning: why a design works",
+      "Craft: knowing 'good' with no benchmark",
+      "Holistic thinking across the whole service",
+    ],
+    trust:
+      "Judge the output yourself. With genuinely new patterns there is nothing to compare against, so you have to know what good is unaided.",
+  },
+  "xinni-chng": {
+    workflow:
+      "Agent-first. Main tool is Google Chat plus a custom agent, Moti (a cloud MacBook): research into Docs, reads the Figma system, edits Sheets, ships HTML. 20+ tools tested; Stitch for visuals.",
+    offload: ["Research", "Production", "The median-good aesthetic"],
+    keep: [
+      "Transformation: AI only remixes",
+      "User understanding",
+      "Cultural context and provenance",
+    ],
+    trust:
+      "Stay in the room where human risk is high: healthcare, finance, end-of-life care. Ask: can AI do this one day, or am I crucial to the process?",
+  },
+  "bryl-lim": {
+    workflow:
+      "Vibe-codes consumer apps solo. The community is the roadmap: a public group, an in-app voting board, and bug reports that open Codex pull requests.",
+    offload: ["Writing code (reviews PRs instead)", "Bug-fix PR generation"],
+    keep: [
+      "Product vision: listening is not doing",
+      "Weighing five inputs against user-dictated demands",
+    ],
+    trust:
+      "On-device AI: financial data never leaves the phone, no cloud processing. Privacy built into the architecture.",
+  },
+  "jason-chan": {
+    workflow:
+      "Uses AI to close the gap between the idea in his head and his ability to execute it. Prototypes on the design system; built his own product with Claude Code.",
+    offload: ["Prototyping", "The engineering-handoff wait", "Generating options"],
+    keep: [
+      "Judgment: AI can't tell which prototype is good",
+      "Empathy and taste",
+      "Product and business framing",
+    ],
+    trust:
+      "The design system is the guardrail: AI builds from it, and it can query itself for the right component. Consistency is trust.",
+  },
+};
+
+const speakers = (await getCollection("speakers"))
+  .filter((s) => quickLook[s.id.replace(/^\d+-/, "")])
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => ({ speaker: s, data: quickLook[s.id.replace(/^\d+-/, "")] }));
+---
+
+<BaseLayout
+  title="Quick Look · UX+AI 2026"
+  description="A compact, side-by-side read on how each UX+AI 2026 speaker works with AI: their workflow, what they offload, what they keep, and how they design for trust."
+  narrow
+>
+  <section class="py-6 sm:py-10">
+    <p class="text-sm font-medium uppercase tracking-wide text-accent">
+      UX+AI 2026
+    </p>
+    <h1 class="mt-3 text-balance text-4xl font-bold leading-tight sm:text-5xl">
+      Quick Look
+    </h1>
+    <p class="mt-4 max-w-2xl text-pretty text-base text-muted">
+      Every speaker is experimenting. This is the compact version: how each one
+      works, what they hand to AI, what they keep for themselves, and how they
+      design for trust. The through line across all eight: AI made creation
+      cheap, not judgment.
+    </p>
+  </section>
+
+  <div class="mt-6 flex flex-col gap-4">
+    {
+      speakers.map(({ speaker, data }) => (
+        <section
+          id={speaker.id.replace(/^\d+-/, "")}
+          class="scroll-mt-24 rounded-xl border border-border p-5 sm:p-6"
+        >
+          <header class="flex items-center gap-3">
+            <Image
+              src={speaker.data.photo}
+              alt=""
+              width={80}
+              height={80}
+              loading="lazy"
+              class="size-11 shrink-0 rounded-lg bg-surface object-cover grayscale"
+            />
+            <div class="min-w-0">
+              <h2 class="text-balance text-xl font-semibold leading-tight">
+                <a
+                  href={`/speakers/${speaker.id}`}
+                  class="transition-colors hover:text-accent"
+                >
+                  {speaker.data.name}
+                </a>
+              </h2>
+              <p class="truncate text-sm text-muted">
+                {speaker.data.role}
+                {speaker.data.company ? ` · ${speaker.data.company}` : ""}
+              </p>
+            </div>
+          </header>
+
+          <table class="ql-table mt-5">
+            <tbody>
+              <tr>
+                <th scope="row">Workflow</th>
+                <td class="text-pretty">{data.workflow}</td>
+              </tr>
+              <tr>
+                <th scope="row">Offload to AI</th>
+                <td>
+                  <ul class="ql-list">
+                    {data.offload.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Keep human</th>
+                <td>
+                  <ul class="ql-list">
+                    {data.keep.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Designs for trust</th>
+                <td class="text-pretty">{data.trust}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  /* Minimal data table: hairline row dividers, a quiet label column, and
+     content that reads like the rest of the notes. Uses theme tokens only. */
+  .ql-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-base);
+  }
+  .ql-table tr + tr th,
+  .ql-table tr + tr td {
+    border-top: 1px solid var(--color-border);
+  }
+  .ql-table th {
+    width: 9rem;
+    padding: 0.85rem 1rem 0.85rem 0;
+    text-align: left;
+    vertical-align: top;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .ql-table td {
+    padding: 0.85rem 0;
+    vertical-align: top;
+    color: var(--color-fg);
+  }
+  .ql-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .ql-list li {
+    position: relative;
+    padding-left: 1rem;
+  }
+  .ql-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-muted);
+  }
+
+  /* Stack the label above its content on narrow screens so cells breathe. */
+  @media (max-width: 640px) {
+    .ql-table,
+    .ql-table tbody,
+    .ql-table tr,
+    .ql-table th,
+    .ql-table td {
+      display: block;
+      width: auto;
+    }
+    .ql-table tr + tr th {
+      border-top: 1px solid var(--color-border);
+    }
+    .ql-table tr + tr td {
+      border-top: 0;
+    }
+    .ql-table th {
+      padding: 0.85rem 0 0.25rem;
+    }
+    .ql-table td {
+      padding: 0 0 0.5rem;
+    }
+  }
+</style>
