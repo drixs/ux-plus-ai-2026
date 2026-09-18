@@ -44,6 +44,7 @@ const { name, role, company, talkTitle, summary, photo, socials, transcript } =
 const snaps = snapsFor(speaker.id);
 
 const summaryParagraphs = summary.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const talkTitleInline = talkTitle.replace(/\s+/g, " ").trim();
 const { Content } = await render(speaker);
 const audioSrc = `/audio/${speaker.id}.mp3`;
 const hasAudio = fs.existsSync(
@@ -57,19 +58,24 @@ const hasAudio = fs.existsSync(
     class="speaker-mini sticky top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 -mx-4 border-b bg-bg/85 backdrop-blur-sm"
     aria-hidden="true"
   >
-    <div class="mx-auto flex max-w-[720px] items-center gap-3 px-4 py-2">
-      <Image
-        src={photo}
-        alt=""
-        width={40}
-        height={40}
-        class="size-8 shrink-0 rounded-md bg-surface object-cover grayscale"
-      />
-      <div class="min-w-0">
-        <p class="truncate text-sm font-medium leading-tight">{name}</p>
-        <p class="truncate text-xs text-muted">
-          {role}{company ? ` · ${company}` : ""}
-        </p>
+    <div class="mx-auto flex max-w-[720px] items-center justify-between gap-4 px-4 py-2">
+      <p class="min-w-0 flex-1 truncate text-sm font-medium leading-tight">
+        {talkTitleInline}
+      </p>
+      <div class="flex min-w-0 shrink-0 items-center gap-2.5">
+        <div class="min-w-0 text-right">
+          <p class="truncate text-sm font-medium leading-tight">{name}</p>
+          <p class="truncate text-xs text-muted">
+            {role}{company ? ` · ${company}` : ""}
+          </p>
+        </div>
+        <Image
+          src={photo}
+          alt=""
+          width={40}
+          height={40}
+          class="size-8 shrink-0 rounded-full bg-surface object-cover grayscale"
+        />
       </div>
     </div>
   </aside>
@@ -84,13 +90,13 @@ const hasAudio = fs.existsSync(
       <Image
         src={photo}
         alt={`Portrait of ${name}`}
-        width={160}
-        height={160}
-        class="size-28 shrink-0 rounded-2xl bg-surface object-cover grayscale sm:size-40"
+        width={112}
+        height={112}
+        class="size-16 shrink-0 rounded-xl bg-surface object-cover grayscale sm:size-20"
       />
       <div>
-        <h1 class="text-3xl font-bold leading-tight sm:text-4xl" data-tts-chunk data-tts-order="1">{name}</h1>
-        <p class="mt-1 text-lg text-muted">
+        <h1 class="text-lg font-semibold leading-tight sm:text-xl" data-tts-chunk data-tts-order="1">{name}</h1>
+        <p class="mt-1 text-sm text-muted">
           {role}{company ? ` · ${company}` : ""}
         </p>
         {

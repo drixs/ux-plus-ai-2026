@@ -14,164 +14,89 @@ const title = talkTitle.replace(/\s+/g, " ").trim();
 
 <a
   href={`/speakers/${speaker.id}`}
-  class="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:-translate-y-0.5"
+  class="group flex items-center gap-4 rounded-full border border-border bg-surface p-4 transition-[transform,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:bg-bg focus-visible:-translate-y-0.5 focus-visible:bg-bg sm:gap-5"
 >
-  <div class="aspect-square overflow-hidden bg-surface">
-    <Image
-      src={photo}
-      alt={`Portrait of ${name}`}
-      width={480}
-      height={480}
-      loading="lazy"
-      class="size-full object-cover grayscale transition-transform duration-200 ease-out group-hover:scale-[1.03]"
-    />
-  </div>
-  <div class="flex flex-1 flex-col gap-1 p-4">
-    <h2 class="text-lg font-semibold leading-tight">{name}</h2>
-    <p class="card-marquee text-sm text-muted" data-card-marquee>
-      <span class="card-marquee-track">
-        <span class="card-marquee-item">{meta}</span>
-      </span>
-    </p>
-    <p class="card-marquee mt-2 text-base text-fg/90" data-card-marquee>
-      <span class="card-marquee-track">
-        <span class="card-marquee-item">{title}</span>
-      </span>
-    </p>
-    <span
-      class="mt-auto pt-3 text-sm font-medium text-accent"
-      aria-hidden="true"
+  <Image
+    src={photo}
+    alt={`Portrait of ${name}`}
+    width={144}
+    height={144}
+    loading="lazy"
+    class="size-14 shrink-0 rounded-full bg-surface-2 object-cover grayscale transition-transform duration-200 ease-out group-hover:scale-[1.03] sm:size-16"
+  />
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <h2
+      class="card-shimmer text-pretty text-base font-semibold leading-snug sm:text-lg"
+      data-text={title}
     >
-      Read notes &rarr;
-    </span>
+      {title}
+    </h2>
+    <p class="text-sm font-medium text-fg/90">{name}</p>
+    <p class="text-sm text-muted">{meta}</p>
   </div>
+  <span
+    class="hidden shrink-0 self-center pl-2 text-sm font-medium text-accent sm:inline"
+    aria-hidden="true"
+  >
+    &rarr;
+  </span>
 </a>
 
 <style>
-  .card-marquee {
-    overflow: hidden;
-    white-space: nowrap;
-    min-width: 0;
+  /* transitions.dev shimmer, hover-triggered: a highlight band sweeps across
+     the title glyphs on hover/focus while the base text keeps its own color. */
+  .card-shimmer {
+    position: relative;
+    transition: color var(--duration-quick, 150ms) var(--ease-out, ease-out);
   }
-  .card-marquee-track {
-    display: inline-flex;
-    width: max-content;
-    will-change: transform;
+  /* Dim the base text on hover so the brighter sweep band is visible against it. */
+  .group:hover .card-shimmer,
+  .group:focus-visible .card-shimmer {
+    color: var(--shimmer-base);
   }
-  .card-marquee-item {
-    flex: none;
-    white-space: nowrap;
-  }
-  .card-marquee.is-overflowing .card-marquee-item {
-    padding-inline-end: 2rem;
-  }
-  .card-marquee.is-overflowing {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 0.75rem,
-      #000 calc(100% - 0.75rem),
-      transparent
+  .card-shimmer::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 40%,
+      var(--shimmer-highlight) 50%,
+      transparent 60%,
+      transparent 100%
     );
+    background-size: var(--shimmer-band, 400%) 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
   }
-  .card-marquee.is-overflowing .card-marquee-track {
-    animation: card-marquee var(--marquee-duration, 12s) linear infinite;
+  .group:hover .card-shimmer::before,
+  .group:focus-visible .card-shimmer::before {
+    opacity: 1;
+    animation: card-shimmer 1200ms var(--shimmer-ease, linear) infinite;
   }
-  .group:hover .card-marquee.is-overflowing .card-marquee-track,
-  .group:focus-visible .card-marquee.is-overflowing .card-marquee-track {
-    animation-play-state: paused;
-  }
-  @keyframes card-marquee {
-    from {
-      transform: translateX(0);
+  @keyframes card-shimmer {
+    0% {
+      background-position: 100% 0;
     }
-    to {
-      transform: translateX(-50%);
+    100% {
+      background-position: 0% 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card-marquee.is-overflowing {
-      mask-image: none;
+    .group:hover .card-shimmer,
+    .group:focus-visible .card-shimmer {
+      color: inherit;
     }
-    .card-marquee.is-overflowing .card-marquee-track {
-      display: block;
-      width: 100%;
+    .group:hover .card-shimmer::before,
+    .group:focus-visible .card-shimmer::before {
       animation: none;
-    }
-    .card-marquee.is-overflowing .card-marquee-item {
-      display: block;
-      overflow: hidden;
-      padding-inline-end: 0;
-      text-overflow: ellipsis;
+      opacity: 0;
     }
   }
 </style>
-
-<script>
-  const SPEED_PX_PER_SEC = 36;
-
-  function prefersReducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-
-  function setup(el: HTMLElement) {
-    const track = el.querySelector<HTMLElement>(".card-marquee-track");
-    const item = track?.querySelector<HTMLElement>(
-      ".card-marquee-item:not([data-marquee-clone])",
-    );
-    if (!track || !item) return;
-
-    item.style.paddingInlineEnd = "0px";
-    const textWidth = item.scrollWidth;
-    item.style.paddingInlineEnd = "";
-    const overflowing = textWidth > el.clientWidth + 1;
-
-    if (!overflowing) {
-      track.querySelectorAll("[data-marquee-clone]").forEach((n) => n.remove());
-      el.classList.remove("is-overflowing");
-      el.style.removeProperty("--marquee-duration");
-      return;
-    }
-
-    el.classList.add("is-overflowing");
-    if (prefersReducedMotion()) return;
-
-    if (!track.querySelector("[data-marquee-clone]")) {
-      const clone = item.cloneNode(true) as HTMLElement;
-      clone.setAttribute("aria-hidden", "true");
-      clone.setAttribute("data-marquee-clone", "");
-      track.appendChild(clone);
-    }
-
-    const duration = `${Math.max(8, item.offsetWidth / SPEED_PX_PER_SEC).toFixed(2)}s`;
-    if (el.style.getPropertyValue("--marquee-duration") !== duration) {
-      el.style.setProperty("--marquee-duration", duration);
-    }
-  }
-
-  function setupAll() {
-    document
-      .querySelectorAll<HTMLElement>("[data-card-marquee]")
-      .forEach(setup);
-  }
-
-  let frame = 0;
-  function schedule() {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      setupAll();
-    });
-  }
-
-  const observer = new ResizeObserver(schedule);
-  document
-    .querySelectorAll<HTMLElement>("[data-card-marquee]")
-    .forEach((el) => observer.observe(el));
-
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(setupAll);
-  } else {
-    setupAll();
-  }
-</script>
